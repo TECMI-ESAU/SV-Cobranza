@@ -6,7 +6,7 @@ Sistema de cobranza y control financiero de escritorio, desarrollado en Java par
 
 ## Estado
 
-Versión **2.0** en desarrollo (rama `develop`). La versión 1.0.1 sigue en `master` hasta que el responsable del proyecto valide la 2.0. El README completo se entrega en la Fase 4.
+Versión **2.0.0**, validada por el responsable del proyecto y publicada en `master`.
 
 ### Cambios de la versión 2.0
 
