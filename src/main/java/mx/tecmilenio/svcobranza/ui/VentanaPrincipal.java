@@ -1,85 +1,107 @@
 package mx.tecmilenio.svcobranza.ui;
 
-import java.util.List;
-
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.JTabbedPane;
-import javax.swing.WindowConstants;
-
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import mx.tecmilenio.svcobranza.Aplicacion;
-import mx.tecmilenio.svcobranza.model.Pendiente;
-import mx.tecmilenio.svcobranza.model.TipoMovimiento;
 
-/** Ventana unica de la aplicacion: una pestana por modulo. */
-public class VentanaPrincipal extends JFrame {
+/**
+ * Ventana principal: encabezado con el logo (si existe) y las ocho pestañas, en el orden
+ * acordado con el cliente. Las ocho pestañas estan implementadas; el marcador solo queda por si falta una.
+ */
+public final class VentanaPrincipal {
 
-    private static final long serialVersionUID = 1L;
+    /** Pestañas, en orden. */
+    public static final String[] PESTANAS = { "Nuevo Usuario", "Usuarios", "Ingresos", "Egresos",
+        "Cobros pendientes", "Balance", "Respaldo", "Bitácora" };
 
-    private final Aplicacion app;
-    private final PanelMovimientos ingresos;
-    private final PanelMovimientos egresos;
-    private final PanelPendientes pendientes;
-    private final PanelBalance balance;
-    private final PanelRespaldo respaldo;
-    private final PanelBitacora bitacora;
+    private final Aplicacion aplicacion;
+    private final Contexto contexto;
 
-    public VentanaPrincipal(Aplicacion app) {
-        super("SV-Cobranza - Soplando Vida A.C.");
-        this.app = app;
-        ingresos = new PanelMovimientos(TipoMovimiento.INGRESO, app.movimientos(), this::datosCambiaron);
-        egresos = new PanelMovimientos(TipoMovimiento.EGRESO, app.movimientos(), this::datosCambiaron);
-        pendientes = new PanelPendientes(app.pendientes(), app.movimientos(), this::datosCambiaron);
-        balance = new PanelBalance(app.balance(), app.excel());
-        respaldo = new PanelRespaldo(app.respaldo(), app.bitacora(), this::datosCambiaron);
-        bitacora = new PanelBitacora(app.bitacora());
+    public VentanaPrincipal(Aplicacion aplicacion) {
+        this.aplicacion = aplicacion;
+        this.contexto = new Contexto(aplicacion);
+    }
 
-        JTabbedPane pestanas = new JTabbedPane();
-        pestanas.addTab("Ingresos", ingresos);
-        pestanas.addTab("Egresos", egresos);
-        pestanas.addTab("Pendientes", pendientes);
-        pestanas.addTab("Balance", balance);
-        pestanas.addTab("Respaldo", respaldo);
-        pestanas.addTab("Bitácora", bitacora);
-        add(pestanas);
+    /** Contexto compartido por las pestañas; App lo usa para abrir el aviso del dia. */
+    public Contexto contexto() {
+        return contexto;
+    }
 
-        setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosing(java.awt.event.WindowEvent e) {
-                app.close();
-                dispose();
-                System.exit(0);
-            }
+    public Aplicacion aplicacion() {
+        return aplicacion;
+    }
+
+    public Parent contenido() {
+        BorderPane raiz = new BorderPane();
+        raiz.setTop(encabezado());
+        raiz.setCenter(pestanas());
+        return raiz;
+    }
+
+    private Node encabezado() {
+        HBox caja = new HBox(12);
+        caja.getStyleClass().add("encabezado");
+        caja.setAlignment(Pos.CENTER_LEFT);
+        caja.setPadding(new Insets(8, 16, 8, 16));
+        Tema.logo().ifPresent(imagen -> {
+            ImageView vista = new ImageView(imagen);
+            vista.setFitHeight(48);
+            vista.setPreserveRatio(true);
+            vista.setSmooth(true);
+            caja.getChildren().add(vista);
         });
-        setSize(1100, 700);
-        setLocationRelativeTo(null);
+        Label titulo = new Label("SV-Cobranza");
+        titulo.getStyleClass().add("encabezado-titulo");
+        Label subtitulo = new Label("Soplando Vida A.C.");
+        subtitulo.getStyleClass().add("encabezado-subtitulo");
+        caja.getChildren().addAll(titulo, subtitulo);
+        return caja;
     }
 
-    /** Refresca las pantallas que dependen de los datos tras un cambio. */
-    private void datosCambiaron() {
-        ingresos.actualizar();
-        egresos.actualizar();
-        pendientes.actualizar();
-        balance.actualizar();
-        respaldo.actualizar();
-        bitacora.actualizar();
+    private TabPane pestanas() {
+        TabPane panel = new TabPane();
+        panel.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        for (String nombre : PESTANAS) {
+            panel.getTabs().add(new Tab(nombre, contenidoDe(nombre)));
+        }
+        return panel;
     }
 
-    /** RF-PEN-03: al abrir, avisa de los pendientes vencidos o por vencer. No muestra nada si no hay. */
-    public void mostrarAlertas() {
-        List<Pendiente> alertas = app.pendientes().alertas();
-        if (alertas.isEmpty()) {
-            return;
+    private Node contenidoDe(String nombre) {
+        switch (nombre) {
+        case "Nuevo Usuario":
+            return new PestanaNuevoUsuario(contexto).nodo();
+        case "Usuarios":
+            return new PestanaUsuarios(contexto).nodo();
+        case "Ingresos":
+            return new PestanaMovimientos(contexto, mx.tecmilenio.svcobranza.model.TipoMovimiento.INGRESO).nodo();
+        case "Egresos":
+            return new PestanaMovimientos(contexto, mx.tecmilenio.svcobranza.model.TipoMovimiento.EGRESO).nodo();
+        case "Cobros pendientes":
+            return new PestanaCobros(contexto).nodo();
+        case "Balance":
+            return new PestanaBalance(contexto).nodo();
+        case "Respaldo":
+            return new PestanaRespaldo(contexto).nodo();
+        case "Bitácora":
+            return new PestanaBitacora(contexto).nodo();
+        default:
+            return marcador(nombre);
         }
-        StringBuilder sb = new StringBuilder("Pendientes vencidos o que vencen en los próximos "
-                + mx.tecmilenio.svcobranza.service.PendienteService.DIAS_AVISO + " días:\n\n");
-        for (Pendiente p : alertas) {
-            sb.append(app.pendientes().estaVencido(p) ? "VENCIDO  " : "Por vencer  ")
-                    .append(Formatos.fecha(p.fechaLimite())).append("  ")
-                    .append(p.tipo()).append("  ").append(Formatos.moneda(p.monto()))
-                    .append("  ").append(p.concepto()).append('\n');
-        }
-        JOptionPane.showMessageDialog(this, sb.toString(), "Pendientes por atender", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private static Node marcador(String nombre) {
+        Label texto = new Label(nombre);
+        texto.getStyleClass().add("marcador");
+        return new StackPane(texto);
     }
 }
