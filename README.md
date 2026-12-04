@@ -124,13 +124,7 @@ git checkout develop      # rama de integración
 mvn -B package            # compila, corre las pruebas y genera target\sv-cobranza.jar
 ```
 
-Verifica antes que `java -version` muestre 17 o superior y que `mvn -version` funcione. El JAR resultante incluye todas las dependencias y se puede abrir con:
-
-```powershell
-java -jar target\sv-cobranza.jar
-```
-
-El JAR incluye las librerías de JavaFX del sistema operativo donde se compiló. Para otro sistema, compílalo allí.
+Verifica antes que `java -version` muestre 17 o superior y que `mvn -version` funcione. Para usar la aplicación, el camino recomendado es el ejecutable de la sección [Implementación en producción](#implementación-en-producción-ambiente-local).
 
 ### Ejecutar las pruebas manualmente
 
