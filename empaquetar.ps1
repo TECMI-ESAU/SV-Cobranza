@@ -76,7 +76,7 @@ jpackage --type app-image `
     --main-jar sv-cobranza.jar `
     --main-class mx.tecmilenio.svcobranza.Lanzador `
     --dest dist `
-    --app-version 2.0.0 `
+    --app-version 2.1.0 `
     --vendor "Soplando Vida A.C."
 if ($LASTEXITCODE -ne 0) { throw "Fallo jpackage." }
 
