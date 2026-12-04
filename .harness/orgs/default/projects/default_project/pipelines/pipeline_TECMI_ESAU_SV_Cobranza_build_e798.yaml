@@ -1,0 +1,36 @@
+pipeline:
+  id: pipeline_TECMI_ESAU_SV_Cobranza_build_e798
+  name: pipeline_TECMI_ESAU_SV_Cobranza_build_e798
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      build-intelligence:
+        enabled: true
+      steps:
+        - name: Build and Test
+          id: build_and_test_step
+          run:
+            shell: bash
+            script: |-
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq openjdk-17-jdk maven
+              export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              java -version
+              mvn -version
+              export CI=true
+              mvn -B verify
+            report:
+              type: junit
+              paths:
+                - target/surefire-reports/*.xml
+  tags:
+    onboarding: "true"
