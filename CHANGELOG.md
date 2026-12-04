@@ -2,13 +2,21 @@
 
 Todos los cambios importantes de SV-Cobranza se registran aquí. Las versiones están en [Releases](https://github.com/TECMI-ESAU/SV-Cobranza/releases).
 
-## [Sin publicar] - v2.1.0
+## [2.1.0] - 2026-12-04
 
-### Documentación
+Versión de la Fase 4 (Resultados). No cambia el programa: agrega documentación, gestión del proyecto y el ejecutable en el release.
+
+### Agregado
 - README completo: resumen ejecutivo, requerimientos, instalación, configuración, uso, contribución y roadmap.
 - Carpeta `docs/` con las guías de instalación, administrador y usuario final, y el manual de usuario en PDF.
-- `CONTRIBUTING.md`, `LICENSE` y este `CHANGELOG.md`.
-- Wiki del proyecto.
+- `CONTRIBUTING.md`, `LICENSE` (MIT) y este `CHANGELOG.md`.
+- Wiki del proyecto, con la página de gestión del proyecto y CI.
+- Integración del repositorio con Zube (tablero Kanban).
+- Pipeline de Harness para correr las pruebas como CI alterno (198 de 198 en verde). GitHub Actions sigue como CI principal.
+- El `.zip` del ejecutable para Windows se adjunta al release.
+
+### Cambiado
+- La versión del ejecutable en `empaquetar.ps1` pasa de 2.0.0 a 2.1.0.
 
 ## [2.0.1] - 2026-11-28
 
